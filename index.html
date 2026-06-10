@@ -86,8 +86,11 @@
       color: white;
       text-decoration: none;
       background: var(--accent);
+      border: 0;
       border-radius: 10px;
+      font: inherit;
       font-weight: 700;
+      cursor: pointer;
     }
 
     .danger {
@@ -104,6 +107,10 @@
 
     .muted {
       color: var(--muted);
+    }
+
+    .language-content[hidden] {
+      display: none;
     }
 
     footer {
@@ -124,13 +131,13 @@
       <p>Gizlilik Politikası / Privacy Policy</p>
       <p class="muted">Son güncelleme / Last updated: 10 Haziran / June 2026</p>
       <nav class="language-nav" aria-label="Dil seçimi">
-        <a class="button" href="#turkce">Türkçe</a>
-        <a class="button" href="#english">English</a>
-        <a class="button danger" href="#hesap-silme">Hesap Silme</a>
+        <button class="button" type="button" data-language="tr">Türkçe</button>
+        <button class="button" type="button" data-language="en">English</button>
+        <a class="button danger" id="deletion-link" href="#hesap-silme">Hesap Silme</a>
       </nav>
     </header>
 
-    <div id="turkce">
+    <div id="turkce" class="language-content" lang="tr">
       <section>
         <h2>1. Kapsam</h2>
         <p>
@@ -263,7 +270,7 @@
       </section>
     </div>
 
-    <div id="english">
+    <div id="english" class="language-content" lang="en" hidden>
       <section>
         <h2>1. Scope</h2>
         <p>
@@ -399,5 +406,37 @@
       Zenith Fitness · com.zenith.fitness
     </footer>
   </main>
+  <script>
+    const languageSections = {
+      tr: document.getElementById("turkce"),
+      en: document.getElementById("english")
+    };
+    const deletionLink = document.getElementById("deletion-link");
+
+    function setLanguage(language) {
+      const selectedLanguage = language === "en" ? "en" : "tr";
+      languageSections.tr.hidden = selectedLanguage !== "tr";
+      languageSections.en.hidden = selectedLanguage !== "en";
+      document.documentElement.lang = selectedLanguage;
+      deletionLink.textContent =
+        selectedLanguage === "tr" ? "Hesap Silme" : "Delete Account";
+      deletionLink.href =
+        selectedLanguage === "tr" ? "#hesap-silme" : "#account-deletion";
+      localStorage.setItem("zenith-privacy-language", selectedLanguage);
+    }
+
+    document.querySelectorAll("[data-language]").forEach((button) => {
+      button.addEventListener("click", () => {
+        setLanguage(button.dataset.language);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    const savedLanguage = localStorage.getItem("zenith-privacy-language");
+    const browserLanguage = navigator.language.toLowerCase().startsWith("tr")
+      ? "tr"
+      : "en";
+    setLanguage(savedLanguage || browserLanguage);
+  </script>
 </body>
 </html>
